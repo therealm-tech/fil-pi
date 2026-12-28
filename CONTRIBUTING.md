@@ -22,7 +22,7 @@ mise install
 task setup
 ```
 
-The setup works when `task test` passes.
+The setup works when `task test` passes. `task --list` shows the other commands.
 
 `task setup` also deploys the agent skills [`pollen.yaml`](pollen.yaml) declares. Add one there,
 never in `.claude/skills/`, which is not committed.
