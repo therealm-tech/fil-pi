@@ -3,7 +3,7 @@
 lockfile_version = 5
 
 [[tools."github:groupbees/pollen"]]
-version = "v0.9.0"
+version = "0.9.0"
 backend = "github:groupbees/pollen"
 specifiers = ["0.9.0"]
 
