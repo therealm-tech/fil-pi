@@ -49,10 +49,34 @@ pi mcp remove fil
 
 ### Configuration
 
-The extension has no setting. fil reads
-[its own variables](https://github.com/therealm-tech/fil#configuration) from the environment Pi starts
-in: export them in your shell profile, with the values your other agents give fil. With different
-ones, a Pi session may not see their topics.
+Every setting is optional, and goes in `~/.pi/agent/fil.json`:
+
+```json
+{
+  "backend": "herdr",
+  "scopes": {
+    "work": "~/work",
+    "home": ["~/personal", "~/notes"]
+  }
+}
+```
+
+Each one stands for a [variable of fil](https://github.com/therealm-tech/fil#configuration), whose
+documentation gives its values and its default:
+
+| Setting | Variable of fil | Value |
+| --- | --- | --- |
+| `database` | `FIL_DATABASE` | path, absolute or starting with `~/` |
+| `backend` | `FIL_BACKEND` | string |
+| `scopes` | `FIL_SCOPES` | object: the directory of each scope, or a list of them |
+| `logFilter` | `FIL_LOG_FILTER` | string |
+| `logFormat` | `FIL_LOG_FORMAT` | string |
+
+A variable set in the environment Pi starts in wins over the file. A change to the file applies to
+the next session, or after `/reload`.
+
+Use the values your other agents give fil: with different ones, a Pi session may not see their
+topics. Only Pi reads this file: `fil browse` takes the variables from its own environment.
 
 ### Usage
 
