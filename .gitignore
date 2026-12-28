@@ -1,0 +1,11 @@
+/node_modules/
+/coverage/
+
+.env
+.env.*
+
+mise.local.toml
+mise.local.lock
+.task/
+
+.DS_Store
