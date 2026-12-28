@@ -4,7 +4,7 @@ import {
   isPowerShellToolResult,
 } from "@earendil-works/pi-coding-agent";
 import { errorMessage, loadFilEnv } from "./config.ts";
-import { reportCommand } from "./hook.ts";
+import { reportCommand, reportStart } from "./hook.ts";
 
 // Pi shows the model 250 characters of a server's instructions at most, on one line.
 const DESCRIPTION =
@@ -15,16 +15,26 @@ export default function fil(pi: ExtensionAPI): void {
   let env: Record<string, string> | undefined;
   let warned = false;
 
-  pi.on("session_start", (_event, ctx) => {
+  pi.on("session_start", async (_event, ctx) => {
     try {
       env = loadFilEnv();
     } catch (error) {
       ctx.ui.notify(`fil is off in this session: ${errorMessage(error)}`, "error");
       return;
     }
+    const session = ctx.sessionManager.getSessionId();
+    // Without its interface, Pi is a command that another session may run in this terminal.
+    if (ctx.mode === "tui") {
+      try {
+        await reportStart(session, env);
+      } catch (error) {
+        const reason = errorMessage(error);
+        ctx.ui.notify(`fil cannot tell which session this terminal runs: ${reason}`, "warning");
+      }
+    }
     pi.registerMcpServer("fil", {
       command: "fil",
-      args: ["mcp", "--session-id", ctx.sessionManager.getSessionId()],
+      args: ["mcp", "--session-id", session],
       env,
       description: DESCRIPTION,
     });

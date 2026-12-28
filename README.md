@@ -15,6 +15,7 @@ and its pull requests are not recorded.
 With this extension:
 
 - a Pi session can join a topic, and keeps its place in it when it is resumed;
+- a Pi session you open yourself is seen by fil under herdr-core, like those fil opens;
 - a pull request opened with `gh pr create`, or a merge request opened with `glab mr create`, joins
   the topic of the session by itself.
 

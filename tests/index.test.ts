@@ -53,7 +53,7 @@ function configure(settings: object): void {
   writeFileSync(join(bin, "fil.json"), JSON.stringify(settings));
 }
 
-async function startSession(session: string) {
+async function startSession(session: string, mode = "print") {
   const handlers = new Map<string, Handler>();
   const registerMcpServer = vi.fn();
   const notify = vi.fn();
@@ -63,7 +63,7 @@ async function startSession(session: string) {
   };
   // The extension only uses these two methods of Pi's API.
   fil(pi as unknown as ExtensionAPI);
-  const ctx = { sessionManager: { getSessionId: () => session }, ui: { notify } };
+  const ctx = { mode, sessionManager: { getSessionId: () => session }, ui: { notify } };
   const emit = async (event: string, payload: object) => handlers.get(event)?.(payload, ctx);
   await emit("session_start", { reason: "startup" });
   const server = registerMcpServer.mock.calls[0]?.[1];
@@ -89,6 +89,39 @@ describe("session start", () => {
 
     expect(server.description.length).toBeLessThanOrEqual(250);
     expect(server.description).not.toContain("\n");
+  });
+
+  it("tells the hook which session the terminal runs", async () => {
+    installRecordingFil();
+    configure({ backend: "herdr-core" });
+
+    await startSession("s1", "tui");
+
+    expect(recordedCall()).toEqual({
+      args: ["hook"],
+      input: { hook_event_name: "SessionStart", session_id: "s1" },
+      backend: "herdr-core",
+    });
+  });
+
+  it.each(["print", "json", "rpc"])("runs no hook in %s mode", async (mode) => {
+    installRecordingFil();
+
+    await startSession("s1", mode);
+
+    expect(existsSync(join(bin, "call.json"))).toBe(false);
+  });
+
+  it("connects fil even when the hook fails", async () => {
+    installFil(`console.error("herdr-core cannot be reached"); process.exit(1);`);
+
+    const { registerMcpServer, notify } = await startSession("s1", "tui");
+
+    expect(registerMcpServer).toHaveBeenCalledOnce();
+    expect(notify).toHaveBeenCalledExactlyOnceWith(
+      expect.stringContaining("herdr-core cannot be reached"),
+      "warning",
+    );
   });
 });
 
