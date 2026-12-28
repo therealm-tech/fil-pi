@@ -3,8 +3,8 @@
 ## Overview
 
 The extension runs inside Pi and stores nothing. It starts the fil server of each session with the
-id of that session, and hands every shell command the agent ran to `fil hook`. Both get the settings of
-its configuration file.
+id of that session, and tells `fil hook` about the session, then about every shell command the agent
+ran. Both get the settings of its configuration file.
 
 ```mermaid
 flowchart LR
@@ -12,16 +12,18 @@ flowchart LR
   extension -->|"declares, with the session id"| server["fil mcp"]
   config["fil.json"] -->|"settings"| extension
   pi -->|"MCP over stdio"| server
-  extension -->|"after each shell command"| hook["fil hook"]
+  extension -->|"at start, and after each shell command"| hook["fil hook"]
   server -->|"reads and writes topics"| db[("fil's database")]
   hook -->|"records pull requests"| db
+  hook -->|"labels the terminal"| core["herdr-core"]
 ```
 
 ## Components
 
 - **Extension** ([`src/index.ts`](src/index.ts)): listens to Pi's events, and declares the server.
 - **Configuration** ([`src/config.ts`](src/config.ts)): turns `fil.json` into the variables of fil.
-- **Hook** ([`src/hook.ts`](src/hook.ts)): runs `fil hook` on one command and its output.
+- **Hook** ([`src/hook.ts`](src/hook.ts)): runs `fil hook` on the start of a session, or on
+  one command and its output.
 
 ## Design decisions
 
@@ -37,12 +39,24 @@ flowchart LR
   could write to another database, or put the session in the wrong scope.
 - **fil checks the values.** The extension only checks names and types, rather than keep a second
   copy of the backends and log formats fil accepts.
+- **The hook learns of each session that starts.** herdr-core does not know which session a terminal
+  runs, so fil records it there. Pi emits the same event when the user clears, resumes, forks or
+  reloads a conversation, which keeps the record right.
+- **Only a Pi with its interface reports its start.** In print, JSON or RPC mode, Pi is often a command
+  of another session, and would take its place in the terminal. It gives the terminal no status
+  either, without which fil does not list a session.
+- **A session starts once the hook is done**, or after ten seconds. During a turn, fil ignores the
+  report, so a prompt given on the command line must not run first. The server comes after it, or it
+  could take the terminal's previous session for its own.
+- **The start is reported whatever the backend.** fil ignores it when it has no use for it, in a few
+  milliseconds, so the extension does not have to know which backends need it.
 - **fil decides what opens a pull request.** The extension hands over every shell command, as Claude
   Code does, rather than keep a second copy of the rule.
-- **The agent waits for the hook**, for ten seconds at most. In print mode Pi exits after the last
-  answer, which could stop a hook left in the background.
-- **A failing hook warns once per session** and never fails the command. It runs after every command,
-  so a missing `fil` would otherwise repeat the same warning.
+- **The agent waits for the hook after a command**, for ten seconds at most. In print mode Pi exits
+  after the last answer, which could stop a hook left in the background.
+- **A failing hook warns once per session after a command**, and never fails the command. It runs
+  after every one, so a missing `fil` would otherwise repeat the same warning. At the start of a session, a
+  failure has a warning of its own, and the server is declared all the same.
 - **The description of the server sends the model to fil's instructions.** Pi shows the model 250
   characters of them at most, and fil relies on them for when to act and when to ask.
 
