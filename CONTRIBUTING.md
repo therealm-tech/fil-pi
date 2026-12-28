@@ -68,8 +68,13 @@ the same hooks. `npx biome check --write` fixes most formatting findings.
 | [`security.yaml`](.github/workflows/security.yaml) | known vulnerabilities and secrets | `trivy fs --scanners vuln,secret .` |
 | [`coverage.yaml`](.github/workflows/coverage.yaml) | coverage report, not required | `task coverage` |
 | [`scorecard.yaml`](.github/workflows/scorecard.yaml) | OpenSSF Scorecard, on the default branch only | — |
+| [`renovate.yaml`](.github/workflows/renovate.yaml) | dependency updates, as [`renovate.json`](renovate.json) says | — |
 
 `security` also runs every day, so it can fail without a change to the code.
+
+Renovate opens its pull requests with the `RENOVATE_TOKEN` secret, because those opened with
+`GITHUB_TOKEN` do not trigger the CI. They are read, then merged by hand. An update it holds back only
+shows in its log: run the workflow by hand with `dryRun` ticked and `logLevel` set to `debug`.
 
 ## Submitting a change
 
