@@ -1,4 +1,8 @@
-import { type ExtensionAPI, isBashToolResult } from "@earendil-works/pi-coding-agent";
+import {
+  type ExtensionAPI,
+  isBashToolResult,
+  isPowerShellToolResult,
+} from "@earendil-works/pi-coding-agent";
 import { errorMessage, loadFilEnv } from "./config.ts";
 import { reportCommand } from "./hook.ts";
 
@@ -27,7 +31,7 @@ export default function fil(pi: ExtensionAPI): void {
   });
 
   pi.on("tool_result", async (event, ctx) => {
-    if (!env || !isBashToolResult(event)) return;
+    if (!env || !(isBashToolResult(event) || isPowerShellToolResult(event))) return;
     const { command } = event.input;
     if (typeof command !== "string") return;
     const output = event.content.flatMap((part) => (part.type === "text" ? [part.text] : []));
