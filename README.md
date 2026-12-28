@@ -27,7 +27,7 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for the design and the reasoning behind i
 
 ### Prerequisites
 
-- macOS or Linux.
+- macOS, Linux or Windows.
 - Pi ≥ 1.12.0.
 - [`fil`](https://github.com/therealm-tech/fil#installation), on the `PATH` Pi starts with.
 
