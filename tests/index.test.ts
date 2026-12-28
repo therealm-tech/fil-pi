@@ -165,6 +165,7 @@ describe("tool result", () => {
     expect(recordedCall()).toEqual({
       args: ["hook"],
       input: {
+        hook_event_name: "PostToolUse",
         session_id: "s1",
         tool_input: { command: "gh pr create --title x" },
         tool_response: { stdout: "https://github.com/o/r/pull/4\n" },
