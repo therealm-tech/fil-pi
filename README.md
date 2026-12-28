@@ -34,7 +34,7 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for the design and the reasoning behind i
 ### Installation
 
 ```sh
-pi install git:github.com/therealm-tech/fil-pi
+pi install git:github.com/therealm-tech/fil-pi@v0.1.0
 ```
 
 An extension installed from a tag stays on it: to upgrade, install the tag of a later
