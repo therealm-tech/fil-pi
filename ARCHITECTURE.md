@@ -38,11 +38,9 @@ flowchart LR
 
 ## Limitations
 
-- `session_start` opens a Claude Code session, even when a Pi session asks. fil only opens Pi to
-  reopen a session.
-- A message for a Pi session waits until its input box is empty.
-- fil finds a session on screen through herdr. Without herdr's own Pi integration, a Pi session reads
-  as closed there: parking its topic leaves it open, and messages do not reach it.
+These are the limitations of the extension. What fil itself does not do with Pi sessions is in
+[its own](https://github.com/therealm-tech/fil/blob/main/ARCHITECTURE.md#limitations).
+
 - A server named `fil` in Pi's `mcp.json` takes precedence over the one the extension declares.
 - Pi merges the error output of a command with its standard output, so fil reads both.
 - Commands the user runs with `!` are not reported, only those of the agent.
