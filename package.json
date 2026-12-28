@@ -1,6 +1,6 @@
 {
   "name": "fil-pi",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Pi extension that lets fil recognise Pi sessions and record the pull requests they open",
   "license": "Apache-2.0",
