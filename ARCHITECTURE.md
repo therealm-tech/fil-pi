@@ -38,8 +38,9 @@ flowchart LR
 
 ## Limitations
 
-- fil opens and reopens every session with Claude Code, and `session_list` only lists Claude Code's.
-  A Pi session joins a topic by itself, and `session_resume` cannot reopen it.
+- `session_start` opens a Claude Code session, even when a Pi session asks. fil only opens Pi to
+  reopen a session.
+- A message for a Pi session waits until its input box is empty.
 - fil finds a session on screen through herdr. Without herdr's own Pi integration, a Pi session reads
   as closed there: parking its topic leaves it open, and messages do not reach it.
 - A server named `fil` in Pi's `mcp.json` takes precedence over the one the extension declares.
