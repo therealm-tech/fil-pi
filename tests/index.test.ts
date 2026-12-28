@@ -173,6 +173,21 @@ describe("tool result", () => {
     });
   });
 
+  it("hands a PowerShell command and its output to the hook", async () => {
+    installRecordingFil();
+    const { emit } = await startSession("s1");
+    const result = shellResult("gh pr create --title x", "https://github.com/o/r/pull/4\r\n");
+
+    await emit("tool_result", { ...result, toolName: "powershell" });
+
+    expect(recordedCall()).toMatchObject({
+      input: {
+        tool_input: { command: "gh pr create --title x" },
+        tool_response: { stdout: "https://github.com/o/r/pull/4\r\n" },
+      },
+    });
+  });
+
   it("gives the hook the settings of the configuration file", async () => {
     installRecordingFil();
     configure({ backend: "herdr" });
