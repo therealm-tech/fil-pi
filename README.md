@@ -14,8 +14,8 @@ With this extension:
 - a pull request opened with `gh pr create`, or a merge request opened with `glab mr create`, joins
   the topic of the session by itself.
 
-fil still opens and reopens every session with Claude Code: see the
-[limitations](ARCHITECTURE.md#limitations).
+With herdr and its Pi integration, fil also lists Pi sessions, gives them messages, and reopens them
+with their conversation. See the [limitations](ARCHITECTURE.md#limitations).
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for the design and the reasoning behind it.
 
@@ -26,6 +26,7 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for the design and the reasoning behind i
 - macOS or Linux.
 - Pi ≥ 1.12.0.
 - `fil`, whose repository is private, on the `PATH` Pi starts with.
+- With [herdr](https://herdr.dev), its Pi integration: `herdr integration install pi`.
 
 ### Installation
 
