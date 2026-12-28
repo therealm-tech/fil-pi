@@ -30,6 +30,7 @@ export function reportCommand({ session, command, output, env }: ShellCommand): 
     hook.stdin.on("error", () => {});
     hook.stdin.end(
       JSON.stringify({
+        hook_event_name: "PostToolUse",
         session_id: session,
         tool_input: { command },
         tool_response: { stdout: output },
