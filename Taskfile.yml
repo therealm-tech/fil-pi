@@ -26,12 +26,12 @@ tasks:
   test:
     desc: Run the test suite
     cmds:
-      - npx vitest run --passWithNoTests {{.CLI_ARGS}}
+      - npx vitest run {{.CLI_ARGS}}
 
   coverage:
     desc: Run the tests and measure their coverage
     cmds:
-      - npx vitest run --passWithNoTests --coverage {{.CLI_ARGS}}
+      - npx vitest run --coverage {{.CLI_ARGS}}
 
   coverage:summary:
     desc: Print the summary of the last coverage run
