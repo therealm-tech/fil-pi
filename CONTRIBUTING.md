@@ -67,6 +67,7 @@ the same hooks. `npx biome check --write` fixes most formatting findings.
 | [`quality.yaml`](.github/workflows/quality.yaml) | hooks and tests | `task lint`, `task test` |
 | [`security.yaml`](.github/workflows/security.yaml) | known vulnerabilities and secrets | `trivy fs --scanners vuln,secret .` |
 | [`coverage.yaml`](.github/workflows/coverage.yaml) | coverage report, not required | `task coverage` |
+| [`scorecard.yaml`](.github/workflows/scorecard.yaml) | OpenSSF Scorecard, on the default branch only | — |
 
 `security` also runs every day, so it can fail without a change to the code.
 
@@ -75,3 +76,5 @@ the same hooks. `npx biome check --write` fixes most formatting findings.
 - Imperative, lowercase commit subjects, as in `git log --oneline`; the pull request title follows
   the same style.
 - A pull request carries one change, with its tests and documentation, and a green CI.
+- A change that makes an answer in [`.bestpractices.json`](.bestpractices.json) false updates it: the
+  OpenSSF Best Practices badge reads that file.

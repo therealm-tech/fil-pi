@@ -1,5 +1,7 @@
 # fil-pi
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/therealm-tech/fil-pi/badge)](https://scorecard.dev/viewer/?uri=github.com/therealm-tech/fil-pi)
+
 [Pi](https://pi.dev) extension that lets fil recognise Pi sessions and record the pull requests they
 open.
 
