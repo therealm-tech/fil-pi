@@ -37,6 +37,9 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for the design and the reasoning behind i
 pi install git:github.com/therealm-tech/fil-pi
 ```
 
+An extension installed from a tag stays on it: to upgrade, install the tag of a later
+[release](https://github.com/therealm-tech/fil-pi/releases).
+
 If fil was already declared to Pi, remove it: that entry would win over the extension, and its
 sessions would go unrecognised.
 

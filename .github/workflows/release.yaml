@@ -1,0 +1,66 @@
+name: release
+
+on:
+  push:
+    tags:
+      - v*
+
+permissions:
+  contents: read
+
+cache-mode: none
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  version:
+    name: check the version
+    runs-on: ubuntu-26.04
+    steps:
+      - name: check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: compare the tag with the committed version
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          committed="$(jq -r .version package.json)"
+          if [ "$committed" != "$version" ]; then
+            echo "package.json says ${committed} but the tag says ${version}." >&2
+            echo "Cut releases with scripts/release.sh so the two stay in step." >&2
+            exit 1
+          fi
+          if [[ "$version" != *-* ]] \
+            && ! grep -qxF "pi install git:github.com/${GITHUB_REPOSITORY}@${GITHUB_REF_NAME}" README.md; then
+            echo "README.md does not install ${GITHUB_REF_NAME}." >&2
+            echo "Cut releases with scripts/release.sh so the two stay in step." >&2
+            exit 1
+          fi
+
+  github-release:
+    name: GitHub release
+    needs:
+      - version
+    # A pre-release tag can be installed, but gets no release page.
+    if: ${{ !contains(github.ref_name, '-') }}
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: write
+    steps:
+      - name: create the release with generated notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          previous="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/git/matching-refs/tags/v" --jq '.[].ref | ltrimstr("refs/tags/")' \
+            | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' \
+            | sort -V \
+            | awk -v tag="$TAG" '$0 == tag { print previous; exit } { previous = $0 }')"
+          args=(--repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes)
+          if [ -n "$previous" ]; then
+            args+=(--notes-start-tag "$previous")
+          fi
+          gh release create "$TAG" "${args[@]}"
