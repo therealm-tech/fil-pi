@@ -54,7 +54,8 @@ async function startSession(session: string) {
   const on = (event: string, handler: Handler) => handlers.set(event, handler);
   // The extension only uses these two methods of Pi's API.
   fil({ on, registerMcpServer } as unknown as ExtensionAPI);
-  const ctx = { sessionManager: { getSessionId: () => session }, ui: { notify } };
+  const sessionManager = { getSessionId: () => session, getEntries: () => [] };
+  const ctx = { cwd: directory, sessionManager, ui: { notify } };
   const emit = async (event: string, payload: object) => handlers.get(event)?.(payload, ctx);
   await emit("session_start", { reason: "startup" });
   return { emit, notify, registerMcpServer };
