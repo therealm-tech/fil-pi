@@ -53,6 +53,12 @@ repos:
         language: system
         files: (\.ts|(^|/)(tsconfig|package|package-lock)\.json)$
         pass_filenames: false
+      - id: shellcheck
+        name: shellcheck
+        entry: shellcheck
+        language: system
+        types:
+          - shell
       - id: mise-fmt
         name: mise fmt
         entry: mise fmt

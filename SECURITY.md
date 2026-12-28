@@ -11,13 +11,13 @@ before it is fixed.
 
 A useful report holds:
 
-- the commit you found it on;
+- the version you found it on;
 - the steps to reproduce;
 - the impact as you see it.
 
 ## Supported versions
 
-The default branch is the only supported version.
+Fixes ship in a new release; only the latest release is supported.
 
 ## Scope
 
@@ -37,6 +37,6 @@ Reports are handled on a best-effort basis.
 1. The maintainers acknowledge the report.
 2. They assess it.
 3. A fix is prepared in the advisory's private fork.
-4. The fix is merged into the default branch.
+4. The fix ships in a new release.
 5. The advisory is published, with a CVE requested through GitHub when the impact warrants one, and
    you are credited unless you prefer otherwise.
