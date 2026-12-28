@@ -150,7 +150,7 @@ describe("session start", () => {
   it.each(["print", "json", "rpc"])("runs no hook in %s mode", async (mode) => {
     installRecordingFil();
 
-    await startSession("s1", mode);
+    await startSession("s1", { mode });
 
     expect(existsSync(join(bin, "call.json"))).toBe(false);
   });
