@@ -17,6 +17,17 @@
     "commitMessageExtra": ""
   },
   "pre-commit": { "enabled": true },
+  "customManagers": [
+    {
+      "description": "Skill sources in pollen.yaml, e.g. `repo: https://github.com/<owner>/<repo>` followed by `revision: <sha>  # main`",
+      "customType": "regex",
+      "managerFilePatterns": ["/(^|/)pollen\\.ya?ml$/"],
+      "matchStrings": [
+        "repo: (?<depName>https://\\S+)\\s+revision: (?<currentDigest>[0-9a-f]{40})\\s+#\\s+(?<currentValue>\\S+)"
+      ],
+      "datasourceTemplate": "git-refs"
+    }
+  ],
   "packageRules": [
     {
       "description": "Subject line `deps: bump <dep> to <version>`. Set here rather than at the top level because manager defaults win over top-level commitMessage* keys",
@@ -25,6 +36,11 @@
       "commitMessageAction": "bump",
       "commitMessageTopic": "{{depName}} to {{newVersion}}",
       "commitMessageExtra": ""
+    },
+    {
+      "description": "Subject line `deps: bump the agent skills to <commit>`: a commit has no {{newVersion}}, and the source is named by its URL",
+      "matchFileNames": ["pollen.yaml"],
+      "commitMessageTopic": "the agent skills to {{newDigestShort}}"
     },
     {
       "description": "Minor and patch bumps of the npm packages land as one PR; each major gets its own",

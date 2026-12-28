@@ -15,11 +15,13 @@ repos:
       - path: github-issue-conventions
       - path: github-pr-conventions
       - path: mise-conventions
+      - path: openssf-conventions
       - path: pollen-conventions
       - path: pr-conventions
       - path: pre-commit-conventions
       - path: readme-conventions
       - path: release-script-conventions
+      - path: renovate-setup-conventions
       - path: security-policy-conventions
       - path: task-conventions
       - path: test-conventions
