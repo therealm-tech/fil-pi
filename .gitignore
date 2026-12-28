@@ -1,6 +1,9 @@
 /node_modules/
 /coverage/
 
+.claude/skills/
+.agents/skills/
+
 .env
 .env.*
 
