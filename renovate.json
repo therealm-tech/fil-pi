@@ -67,6 +67,12 @@
       "groupName": "mise minor and patch"
     },
     {
+      "description": "Each fil release gets its own PR: a red one means the extension and that fil no longer understand each other, and holds no other tool back",
+      "matchManagers": ["mise"],
+      "matchPackageNames": ["therealm-tech/fil"],
+      "groupName": null
+    },
+    {
       "description": "mise.toml and the trivy-action `version` input stay on one trivy: bumped apart, contributors and CI scan with different versions",
       "matchDepNames": ["trivy", "aquasecurity/trivy"],
       "groupName": "trivy"
