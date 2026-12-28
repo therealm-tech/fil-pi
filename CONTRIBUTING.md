@@ -24,6 +24,9 @@ task setup
 
 The setup works when `task test` passes.
 
+`task setup` also deploys the agent skills [`pollen.yaml`](pollen.yaml) declares. Add one there,
+never in `.claude/skills/`, which is not committed.
+
 ## Running the tests
 
 ```sh
