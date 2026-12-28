@@ -1,0 +1,37 @@
+import { spawn } from "node:child_process";
+
+const TIMEOUT_MS = 10_000;
+
+export interface ShellCommand {
+  session: string;
+  command: string;
+  output: string;
+}
+
+/** Hands a finished command to `fil hook`, in the shape of Claude Code's `PostToolUse` input. */
+export function reportCommand({ session, command, output }: ShellCommand): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const hook = spawn("fil", ["hook"], {
+      stdio: ["pipe", "ignore", "pipe"],
+      timeout: TIMEOUT_MS,
+    });
+    let stderr = "";
+    hook.stderr.setEncoding("utf8").on("data", (chunk: string) => {
+      stderr += chunk;
+    });
+    hook.on("error", reject);
+    hook.on("close", (code, signal) => {
+      if (code === 0) resolve();
+      else reject(new Error(stderr.trim() || `fil hook stopped with ${signal ?? `code ${code}`}`));
+    });
+    // Without a listener, a hook that exits before reading its input would crash Pi with an EPIPE.
+    hook.stdin.on("error", () => {});
+    hook.stdin.end(
+      JSON.stringify({
+        session_id: session,
+        tool_input: { command },
+        tool_response: { stdout: output },
+      }),
+    );
+  });
+}

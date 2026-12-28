@@ -9,7 +9,15 @@
     "type": "git",
     "url": "git+https://github.com/therealm-tech/fil-pi.git"
   },
+  "keywords": [
+    "pi-package"
+  ],
   "type": "module",
+  "pi": {
+    "extensions": [
+      "./src/index.ts"
+    ]
+  },
   "peerDependencies": {
     "@earendil-works/pi-coding-agent": "*"
   },
