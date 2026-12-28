@@ -6,12 +6,14 @@ export interface ShellCommand {
   session: string;
   command: string;
   output: string;
+  env: Record<string, string>;
 }
 
 /** Hands a finished command to `fil hook`, in the shape of Claude Code's `PostToolUse` input. */
-export function reportCommand({ session, command, output }: ShellCommand): Promise<void> {
+export function reportCommand({ session, command, output, env }: ShellCommand): Promise<void> {
   return new Promise((resolve, reject) => {
     const hook = spawn("fil", ["hook"], {
+      env: { ...process.env, ...env },
       stdio: ["pipe", "ignore", "pipe"],
       timeout: TIMEOUT_MS,
     });

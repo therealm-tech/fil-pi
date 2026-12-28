@@ -16,7 +16,7 @@
   "documentation_basics_status": "Met",
   "documentation_basics_justification": "Prerequisites, installation, configuration and usage: https://github.com/therealm-tech/fil-pi/blob/main/README.md#getting-started",
   "documentation_interface_status": "Met",
-  "documentation_interface_justification": "The extension has no setting: https://github.com/therealm-tech/fil-pi/blob/main/README.md#configuration. The requests to make are in https://github.com/therealm-tech/fil-pi/blob/main/README.md#usage, the events listened to and the commands run in https://github.com/therealm-tech/fil-pi/blob/main/ARCHITECTURE.md",
+  "documentation_interface_justification": "The settings: https://github.com/therealm-tech/fil-pi/blob/main/README.md#configuration. The requests to make are in https://github.com/therealm-tech/fil-pi/blob/main/README.md#usage, the events listened to and the commands run in https://github.com/therealm-tech/fil-pi/blob/main/ARCHITECTURE.md",
   "sites_https_status": "Met",
   "sites_https_justification": "The project site, the repository and the download are all on GitHub, over HTTPS: https://github.com/therealm-tech/fil-pi",
   "discussion_status": "Met",

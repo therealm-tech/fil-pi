@@ -1,5 +1,5 @@
 import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -7,11 +7,21 @@ import fil from "../src/index.ts";
 
 type Handler = (event: unknown, ctx: unknown) => unknown;
 
+const FIL_VARIABLES = [
+  "FIL_DATABASE",
+  "FIL_BACKEND",
+  "FIL_SCOPES",
+  "FIL_LOG_FILTER",
+  "FIL_LOG_FORMAT",
+];
+
 let bin: string;
 
 beforeEach(() => {
   bin = mkdtempSync(join(tmpdir(), "fil-pi-"));
   vi.stubEnv("PATH", bin);
+  vi.stubEnv("PI_CODING_AGENT_DIR", bin);
+  for (const variable of FIL_VARIABLES) vi.stubEnv(variable, undefined);
 });
 
 afterEach(() => {
@@ -30,7 +40,8 @@ function installRecordingFil(): void {
     const { readFileSync, writeFileSync } = require("node:fs");
     const args = process.argv.slice(2);
     const input = JSON.parse(readFileSync(0, "utf8"));
-    writeFileSync(${JSON.stringify(join(bin, "call.json"))}, JSON.stringify({ args, input }));
+    const backend = process.env.FIL_BACKEND;
+    writeFileSync(${JSON.stringify(join(bin, "call.json"))}, JSON.stringify({ args, input, backend }));
   `);
 }
 
@@ -38,7 +49,11 @@ function recordedCall(): unknown {
   return JSON.parse(readFileSync(join(bin, "call.json"), "utf8"));
 }
 
-function loadExtension(session: string) {
+function configure(settings: object): void {
+  writeFileSync(join(bin, "fil.json"), JSON.stringify(settings));
+}
+
+async function startSession(session: string) {
   const handlers = new Map<string, Handler>();
   const registerMcpServer = vi.fn();
   const notify = vi.fn();
@@ -50,7 +65,9 @@ function loadExtension(session: string) {
   fil(pi as unknown as ExtensionAPI);
   const ctx = { sessionManager: { getSessionId: () => session }, ui: { notify } };
   const emit = async (event: string, payload: object) => handlers.get(event)?.(payload, ctx);
-  return { emit, registerMcpServer, notify };
+  await emit("session_start", { reason: "startup" });
+  const server = registerMcpServer.mock.calls[0]?.[1];
+  return { emit, registerMcpServer, server, notify };
 }
 
 function shellResult(command: string, output: string) {
@@ -59,9 +76,7 @@ function shellResult(command: string, output: string) {
 
 describe("session start", () => {
   it("connects fil with the session id", async () => {
-    const { emit, registerMcpServer } = loadExtension("s1");
-
-    await emit("session_start", { reason: "startup" });
+    const { registerMcpServer } = await startSession("s1");
 
     expect(registerMcpServer).toHaveBeenCalledExactlyOnceWith(
       "fil",
@@ -70,20 +85,77 @@ describe("session start", () => {
   });
 
   it("describes fil within what Pi shows the model", async () => {
-    const { emit, registerMcpServer } = loadExtension("s1");
+    const { server } = await startSession("s1");
 
-    await emit("session_start", { reason: "startup" });
+    expect(server.description.length).toBeLessThanOrEqual(250);
+    expect(server.description).not.toContain("\n");
+  });
+});
 
-    const { description } = registerMcpServer.mock.calls[0]?.[1] ?? {};
-    expect(description.length).toBeLessThanOrEqual(250);
-    expect(description).not.toContain("\n");
+describe("configuration file", () => {
+  it("is optional", async () => {
+    const { server } = await startSession("s1");
+
+    expect(server.env).toEqual({});
+  });
+
+  it("gives fil each of its settings", async () => {
+    configure({
+      database: "/data/fil.db",
+      backend: "herdr",
+      scopes: { work: "~/work", home: ["~/personal", "/srv/home"] },
+      logFilter: "debug",
+      logFormat: "json",
+    });
+
+    const { server } = await startSession("s1");
+
+    expect(server.env).toEqual({
+      FIL_DATABASE: "/data/fil.db",
+      FIL_BACKEND: "herdr",
+      FIL_SCOPES: "work=~/work,home=~/personal,home=/srv/home",
+      FIL_LOG_FILTER: "debug",
+      FIL_LOG_FORMAT: "json",
+    });
+  });
+
+  it("expands the home directory in the path of the database", async () => {
+    configure({ database: "~/fil.db" });
+
+    const { server } = await startSession("s1");
+
+    expect(server.env).toEqual({ FIL_DATABASE: join(homedir(), "fil.db") });
+  });
+
+  it("loses to the environment", async () => {
+    vi.stubEnv("FIL_BACKEND", "none");
+    configure({ backend: "herdr", logFilter: "debug" });
+
+    const { server } = await startSession("s1");
+
+    expect(server.env).toEqual({ FIL_LOG_FILTER: "debug" });
+  });
+
+  it.each([
+    ["an unknown setting", '{ "backends": "herdr" }', 'unknown setting "backends"'],
+    ["a setting of the wrong type", '{ "backend": 1 }', '"backend" must be a string'],
+    ["a scope without a directory", '{ "scopes": { "work": [""] } }', '"scopes" must be'],
+    ["a list", "[]", "must hold a JSON object"],
+    ["broken JSON", "{", "fil.json: "],
+  ])("keeps fil off when it holds %s", async (_case, content, reason) => {
+    writeFileSync(join(bin, "fil.json"), content);
+
+    const { registerMcpServer, notify } = await startSession("s1");
+
+    expect(registerMcpServer).not.toHaveBeenCalled();
+    expect(notify).toHaveBeenCalledExactlyOnceWith(expect.stringContaining(reason), "error");
   });
 });
 
 describe("tool result", () => {
   it("hands a shell command and its output to the hook", async () => {
     installRecordingFil();
-    const { emit } = loadExtension("s1");
+    const { emit } = await startSession("s1");
 
     await emit(
       "tool_result",
@@ -100,9 +172,29 @@ describe("tool result", () => {
     });
   });
 
+  it("gives the hook the settings of the configuration file", async () => {
+    installRecordingFil();
+    configure({ backend: "herdr" });
+    const { emit } = await startSession("s1");
+
+    await emit("tool_result", shellResult("ls", ""));
+
+    expect(recordedCall()).toMatchObject({ backend: "herdr" });
+  });
+
+  it("runs no hook when the configuration file is invalid", async () => {
+    installRecordingFil();
+    configure({ backend: 1 });
+    const { emit } = await startSession("s1");
+
+    await emit("tool_result", shellResult("ls", ""));
+
+    expect(existsSync(join(bin, "call.json"))).toBe(false);
+  });
+
   it("ignores the other tools", async () => {
     installRecordingFil();
-    const { emit } = loadExtension("s1");
+    const { emit } = await startSession("s1");
 
     await emit("tool_result", { ...shellResult("ls", ""), toolName: "read" });
 
@@ -110,7 +202,7 @@ describe("tool result", () => {
   });
 
   it("warns once when fil is not installed", async () => {
-    const { emit, notify } = loadExtension("s1");
+    const { emit, notify } = await startSession("s1");
 
     await emit("tool_result", shellResult("ls", ""));
     await emit("tool_result", shellResult("ls", ""));
@@ -120,7 +212,7 @@ describe("tool result", () => {
 
   it("warns with the error fil prints", async () => {
     installFil(`console.error("no home directory"); process.exit(1);`);
-    const { emit, notify } = loadExtension("s1");
+    const { emit, notify } = await startSession("s1");
 
     await emit("tool_result", shellResult("ls", ""));
 
@@ -132,7 +224,7 @@ describe("tool result", () => {
 
   it("survives a hook that stops before reading a large output", async () => {
     installFil("process.exit(0);");
-    const { emit, notify } = loadExtension("s1");
+    const { emit, notify } = await startSession("s1");
 
     await emit("tool_result", shellResult("cat big", "x".repeat(5_000_000)));
 
