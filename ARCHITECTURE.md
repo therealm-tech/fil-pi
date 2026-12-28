@@ -7,12 +7,12 @@ id of that session, and hands every shell command the agent ran to `fil hook`.
 
 ```mermaid
 flowchart LR
-  pi[Pi session] -->|events| extension[fil-pi]
-  extension -->|declares, with the session id| server[fil mcp]
-  pi -->|MCP over stdio| server
-  extension -->|after each shell command| hook[fil hook]
-  server --> db[(fil's database)]
-  hook --> db
+  pi["Pi session"] -->|"events"| extension["fil-pi"]
+  extension -->|"declares, with the session id"| server["fil mcp"]
+  pi -->|"MCP over stdio"| server
+  extension -->|"after each shell command"| hook["fil hook"]
+  server -->|"reads and writes topics"| db[("fil's database")]
+  hook -->|"records pull requests"| db
 ```
 
 ## Components
