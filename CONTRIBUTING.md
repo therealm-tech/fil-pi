@@ -39,6 +39,14 @@ A subset, by name:
 task test -- -t "session id"
 ```
 
+[`tests/fil.test.ts`](tests/fil.test.ts) runs the real `fil`, at the version `mise.toml` pins, on a
+database of its own. The other tests replace it with a script, which only runs on macOS and Linux: on
+Windows, run that file alone, as CI does.
+
+```sh
+task test -- tests/fil.test.ts
+```
+
 `task coverage` measures the coverage, and writes an HTML report to `coverage/`.
 
 New behaviour comes with tests, and a fix with a regression test.
@@ -64,7 +72,7 @@ the same hooks. `npx biome check --write` fixes most formatting findings.
 
 | Workflow | Purpose | Reproduce locally |
 | --- | --- | --- |
-| [`quality.yaml`](.github/workflows/quality.yaml) | hooks and tests | `task lint`, `task test` |
+| [`quality.yaml`](.github/workflows/quality.yaml) | hooks and tests, those of the real `fil` on Windows too | `task lint`, `task test` |
 | [`release.yaml`](.github/workflows/release.yaml) | GitHub release of a tag, see [Releasing](#releasing) | — |
 | [`security.yaml`](.github/workflows/security.yaml) | known vulnerabilities and secrets | `trivy fs --scanners vuln,secret .` |
 | [`coverage.yaml`](.github/workflows/coverage.yaml) | coverage report, not required | `task coverage` |
