@@ -2,15 +2,17 @@
 
 ## Overview
 
-The extension runs inside Pi and stores nothing. It starts the fil server of each session with the
-id of that session, and tells `fil hook` about the session, then about every shell command the agent
-ran. Both get the settings of its configuration file.
+The extension runs inside Pi, and only stores the model last selected in each scope. It starts the
+fil server of each session with the id of that session, and tells `fil hook` about the session, then
+about every shell command the agent ran. Both get the settings of its configuration file. A new
+session gets the model of its scope.
 
 ```mermaid
 flowchart LR
   pi["Pi session"] -->|"events"| extension["fil-pi"]
   extension -->|"declares, with the session id"| server["fil mcp"]
   config["fil.json"] -->|"settings"| extension
+  extension <-->|"last model of each scope"| state["fil-state.json"]
   pi -->|"MCP over stdio"| server
   extension -->|"at start, and after each shell command"| hook["fil hook"]
   server -->|"reads and writes topics"| db[("fil's database")]
@@ -22,6 +24,8 @@ flowchart LR
 
 - **Extension** ([`src/index.ts`](src/index.ts)): listens to Pi's events, and declares the server.
 - **Configuration** ([`src/config.ts`](src/config.ts)): turns `fil.json` into the variables of fil.
+- **Scopes** ([`src/scopes.ts`](src/scopes.ts)): finds the scope of a directory, by the rule of fil.
+- **State** ([`src/state.ts`](src/state.ts)): keeps the model last selected in each scope.
 - **Hook** ([`src/hook.ts`](src/hook.ts)): runs `fil hook` on the start of a session, or on
   one command and its output.
 
@@ -50,6 +54,13 @@ flowchart LR
   could take the terminal's previous session for its own.
 - **The start is reported whatever the backend.** fil ignores it when it has no use for it, in a few
   milliseconds, so the extension does not have to know which backends need it.
+- **The last models have a file of their own.** The configuration file is the user's, who may keep it
+  under version control: the extension never writes to it.
+- **Only a new session gets the model of its scope.** Pi also announces `pi --continue` as a startup,
+  so the messages of the session tell them apart. No event tells that a model comes from the command
+  line, so the extension looks for the flag there.
+- **The extension finds the scope itself**, because fil has no command that tells it. It repeats the
+  rule of fil: the closest directory wins, once symbolic links are resolved.
 - **fil decides what opens a pull request.** The extension hands over every shell command, as Claude
   Code does, rather than keep a second copy of the rule.
 - **The agent waits for the hook after a command**, for ten seconds at most. In print mode Pi exits
@@ -67,6 +78,8 @@ These are the limitations of the extension. What fil itself does not do with Pi 
 
 - A server named `fil` in Pi's `mcp.json` takes precedence over the one the extension declares.
 - The configuration file is the user's: a project cannot have its own.
+- The model of a scope depends on the directory alone: a session outside the directories of the scope
+  does not get it, even when its topic belongs there.
 - Pi merges the error output of a command with its standard output, so fil reads both.
 - Commands the user runs with `!` are not reported, only those of the agent.
 - An agent that runs in a Pi process of its own is another session: its pull requests are not those of

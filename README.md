@@ -17,7 +17,9 @@ With this extension:
 - a Pi session can join a topic, and keeps its place in it when it is resumed;
 - a Pi session you open yourself is seen by fil under herdr-core, like those fil opens;
 - a pull request opened with `gh pr create`, or a merge request opened with `glab mr create`, joins
-  the topic of the session by itself.
+  the topic of the session by itself;
+- a new Pi session starts with the model last selected in its
+  [scope](https://github.com/therealm-tech/fil#scopes).
 
 What fil can do beyond that, such as reopening a Pi session or sending it a message, depends on what
 displays your sessions: see [its README](https://github.com/therealm-tech/fil#readme).
@@ -69,7 +71,7 @@ documentation gives its values and its default:
 | --- | --- | --- |
 | `database` | `FIL_DATABASE` | path, absolute or starting with `~/` |
 | `backend` | `FIL_BACKEND` | string |
-| `scopes` | `FIL_SCOPES` | object: the directory of each scope, or a list of them |
+| `scopes` | `FIL_SCOPES` | object: the directory of each scope, a list of them, or an object, see [Model of a scope](#model-of-a-scope) |
 | `logFilter` | `FIL_LOG_FILTER` | string |
 | `logFormat` | `FIL_LOG_FORMAT` | string |
 
@@ -78,6 +80,27 @@ the next session, or after `/reload`.
 
 Use the values your other agents give fil: with different ones, a Pi session may not see their
 topics. Only Pi reads this file: `fil browse` takes the variables from its own environment.
+
+#### Model of a scope
+
+Select a model in Pi, with `/model` for example, and the next new sessions of the same scope start
+with it. The directories outside every scope keep Pi's own default.
+
+To choose the model a scope starts with until you select one there, write the scope as an object:
+
+```json
+{
+  "scopes": {
+    "work": {
+      "directories": ["~/work", "~/clients"],
+      "model": "anthropic/claude-opus-5-6"
+    }
+  }
+}
+```
+
+`--model` and `--models` win over the model of the scope, and a session you resume keeps its own. The
+last selected models are in `~/.pi/agent/fil-state.json`: delete it to forget them.
 
 ### Usage
 
